@@ -29,8 +29,6 @@ use crate::{
     providers::{CoinMarketCapProvider, CoingeckoProvider, DexScreenerProvider, HyperliquidProvider, ImageListProvider, ImageProvider, JupiterProvider, WalletClient, WalletProvider, model::AssetImage},
 };
 
-const BLOCKED_TOKENS: &[(Chain, &str)] = &[(Chain::Solana, "7SL2VnfYsChvog5oQY9Nmtqu1wceaMiQzWoqoLQpump")];
-
 pub struct Downloader {
     folder: String,
     request: ImageRequest,
@@ -142,7 +140,6 @@ impl Downloader {
         let total = images.len();
         let mut existing = 0;
         let mut unsupported = 0;
-        let mut blocked = 0;
         let mut pending: Vec<PendingAssetImage> = Vec::new();
 
         for image in images {
@@ -151,17 +148,14 @@ impl Downloader {
                 unsupported += 1;
                 continue;
             };
-            if Self::blocked(pending_image.image.chain, &pending_image.image.token_id) {
-                eprintln!("image blocked chain={} token_id={} url={}", pending_image.image.chain, pending_image.image.token_id, pending_image.image.image_url);
-                blocked += 1;
-            } else if pending_image.path.exists() {
+            if pending_image.path.exists() {
                 existing += 1;
             } else {
                 pending.push(pending_image);
             }
         }
 
-        println!("image downloader summary available={total} existing={existing} pending={} unsupported={unsupported} blocked={blocked}", pending.len());
+        println!("image downloader summary available={total} existing={existing} pending={} unsupported={unsupported}", pending.len());
 
         let pending_count = pending.len();
         let mut images_by_url: HashMap<String, Vec<u8>> = HashMap::new();
@@ -230,10 +224,6 @@ impl Downloader {
         }
     }
 
-    fn blocked(chain: Chain, token_id: &str) -> bool {
-        BLOCKED_TOKENS.contains(&(chain, token_id))
-    }
-
     fn pending_asset_image(mut image: AssetImage, folder: &Path) -> Option<PendingAssetImage> {
         image.token_id = format_token_id(image.chain, Self::provider_token_id(image.chain, image.token_id))?;
         let path = folder.join(image.chain.to_string()).join("assets").join(&image.token_id).join("logo.png");
@@ -267,15 +257,6 @@ mod tests {
         assert!(jupiter.icon_fallback.is_some());
         assert!(wallet.icon_fallback.is_some());
         assert!(hyperliquid.icon_fallback.is_none());
-    }
-
-    #[test]
-    fn test_blocked_matches_listed_tokens_only() {
-        let (chain, token_id) = BLOCKED_TOKENS[0];
-
-        assert!(Downloader::blocked(chain, token_id));
-        assert!(!Downloader::blocked(Chain::Ethereum, token_id));
-        assert!(!Downloader::blocked(Chain::Solana, "GwaFUDzWgmG3WYNP8raitkosYtBrnFKe9DRTsVMMrush"));
     }
 
     #[tokio::test]
