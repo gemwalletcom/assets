@@ -1,8 +1,8 @@
-use std::{env, error::Error, fs, time::Duration};
+use std::time::Duration;
 
+use ::config::{Config, ConfigError, Environment, File};
 use primitives::ImageType;
 use serde::Deserialize;
-use serde_json::Value;
 use serde_serializers::duration;
 
 #[derive(Debug, Deserialize, Clone)]
@@ -91,25 +91,13 @@ pub struct TrendingConfig {
 }
 
 impl ImgDownloaderConfig {
-    pub fn load() -> Result<Self, Box<dyn Error + Send + Sync>> {
-        let mut value = serde_json::from_str(&fs::read_to_string("config.json")?)?;
-        override_values(&mut value, "", &|name| env::var(name).ok());
-        Ok(serde_json::from_value(value)?)
+    pub fn load() -> Result<Self, ConfigError> {
+        Self::load_with(Environment::default())
     }
-}
 
-// The environment variable named after a value's path overrides it, such as COINGECKO_TOP_COUNT for coingecko.top.count; an empty one is ignored.
-fn override_values(value: &mut Value, path: &str, lookup: &impl Fn(&str) -> Option<String>) {
-    if let Value::Object(fields) = value {
-        for (key, field) in fields {
-            let path = if path.is_empty() { key.to_uppercase() } else { format!("{path}_{}", key.to_uppercase()) };
-            override_values(field, &path, lookup);
-        }
-    } else if let Some(text) = lookup(path).filter(|text| !text.is_empty()) {
-        *value = match value {
-            Value::Number(_) => text.parse().map(Value::Number).unwrap_or(Value::String(text)),
-            _ => Value::String(text),
-        };
+    // The environment variable named after a value's path overrides it, such as COINGECKO_TOP_COUNT for coingecko.top.count; an empty one is ignored.
+    fn load_with(environment: Environment) -> Result<Self, ConfigError> {
+        Config::builder().add_source(File::with_name("config.yml")).add_source(environment.separator("_").ignore_empty(true)).build()?.try_deserialize()
     }
 }
 
@@ -125,17 +113,14 @@ mod tests {
     }
 
     #[test]
-    fn test_override_values_from_environment() {
-        let mut value = serde_json::json!({"coingecko": {"key": {"secret": ""}, "top": {"count": 250}}, "delay": "1s"});
-        let lookup = |name: &str| match name {
-            "COINGECKO_KEY_SECRET" => Some("key".to_string()),
-            "COINGECKO_TOP_COUNT" => Some("1500".to_string()),
-            "DELAY" => Some(String::new()),
-            _ => None,
-        };
+    fn test_load_overrides_values_from_environment() {
+        let variables = [("COINGECKO_KEY_SECRET", "key"), ("COINGECKO_TOP_COUNT", "7"), ("DELAY", "")];
+        let variables = variables.map(|(name, value)| (name.to_string(), value.to_string())).into_iter().collect();
 
-        override_values(&mut value, "", &lookup);
+        let config = ImgDownloaderConfig::load_with(Environment::default().source(Some(variables))).unwrap();
 
-        assert_eq!(value, serde_json::json!({"coingecko": {"key": {"secret": "key"}, "top": {"count": 1500}}, "delay": "1s"}));
+        assert_eq!(config.coingecko.key.secret, "key");
+        assert_eq!(config.coingecko.top.count, 7);
+        assert_eq!(config.delay, Duration::from_secs(1));
     }
 }

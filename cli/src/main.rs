@@ -7,8 +7,8 @@ mod providers;
 #[cfg(test)]
 mod testkit;
 
+use crate::config::ImgDownloaderConfig;
 use cli_args::Command;
-use config::ImgDownloaderConfig;
 use downloader::Downloader;
 use std::error::Error;
 
