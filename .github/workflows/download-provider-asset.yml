@@ -50,9 +50,6 @@ jobs:
         env:
           COINGECKO_KEY_SECRET: ${{ secrets.COINGECKO_KEY_SECRET }}
           COINMARKETCAP_KEY_SECRET: ${{ secrets.COINMARKETCAP_KEY_SECRET }}
-          COINGECKO_TOP_COUNT: ${{ vars.COINGECKO_TOP_COUNT }}
-          COINMARKETCAP_TOP_COUNT: ${{ vars.COINMARKETCAP_TOP_COUNT }}
-          JUPITER_TOP_COUNT: ${{ vars.JUPITER_TOP_COUNT }}
 
   publish:
     needs: download

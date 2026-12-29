@@ -37,7 +37,6 @@ jobs:
           mode: ${{ inputs.mode || (github.event.schedule == '27 */3 * * *' && 'trending' || 'top') }}
         env:
           COINGECKO_KEY_SECRET: ${{ secrets.COINGECKO_KEY_SECRET }}
-          COINGECKO_TOP_COUNT: ${{ vars.COINGECKO_TOP_COUNT }}
 
   publish:
     needs: download

@@ -26,7 +26,7 @@
       "secret": ""
     },
     "top": {
-      "count": 250
+      "count": 1500
     }
   },
   "coinmarketcap": {
@@ -35,7 +35,7 @@
       "secret": ""
     },
     "top": {
-      "count": 250
+      "count": 500
     },
     "trending": {
       "count": 10
@@ -46,7 +46,7 @@
       "secret": ""
     },
     "top": {
-      "count": 250
+      "count": 1500
     },
     "trending": {
       "count": 10,

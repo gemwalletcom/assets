@@ -35,8 +35,6 @@ jobs:
         with:
           source: jupiter
           mode: ${{ inputs.mode || (github.event.schedule == '17 */3 * * *' && 'trending' || 'top') }}
-        env:
-          JUPITER_TOP_COUNT: ${{ vars.JUPITER_TOP_COUNT }}
 
   publish:
     needs: download

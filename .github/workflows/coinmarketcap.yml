@@ -37,7 +37,6 @@ jobs:
           mode: ${{ inputs.mode || 'top' }}
         env:
           COINMARKETCAP_KEY_SECRET: ${{ secrets.COINMARKETCAP_KEY_SECRET }}
-          COINMARKETCAP_TOP_COUNT: ${{ vars.COINMARKETCAP_TOP_COUNT }}
 
   publish:
     needs: download
