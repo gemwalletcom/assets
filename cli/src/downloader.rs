@@ -134,7 +134,7 @@ impl Downloader {
                 ImageMode::Trending => provider.get_trending_asset_images().await?,
             },
         };
-        self.download_asset_images(Self::active_chain_images(images), folder).await
+        self.download_asset_images(Self::supported_token_images(images), folder).await
     }
 
     async fn download_asset_images(&self, images: Vec<AssetImage>, folder: &Path) -> Result<(), Box<dyn Error + Send + Sync>> {
@@ -215,9 +215,9 @@ impl Downloader {
         coin.image.large.filter(|url| !url.is_empty())
     }
 
-    // Providers still list tokens on chains the wallet has deprecated, and those logos are not kept here.
-    fn active_chain_images(images: Vec<AssetImage>) -> Vec<AssetImage> {
-        images.into_iter().filter(|image| !image.chain.is_deprecated()).collect()
+    // Providers also list tokens on chains the wallet has deprecated or shows no tokens on, and those logos are not kept here.
+    fn supported_token_images(images: Vec<AssetImage>) -> Vec<AssetImage> {
+        images.into_iter().filter(|image| !image.chain.is_deprecated() && image.chain.default_asset_type().is_some()).collect()
     }
 
     fn provider_token_id(chain: Chain, token_id: String) -> String {
@@ -273,11 +273,16 @@ mod tests {
     }
 
     #[test]
-    fn test_active_chain_images_skips_deprecated_chains() {
-        let active = AssetImage::mock_with_token(Chain::Base, "0x1");
-        let images = Chain::deprecated().into_iter().map(|chain| AssetImage::mock_with_token(chain, "0x1")).chain([active.clone()]).collect();
+    fn test_supported_token_images_skips_deprecated_and_tokenless_chains() {
+        let supported = AssetImage::mock_with_token(Chain::Base, "0x1");
+        let images = Chain::deprecated()
+            .into_iter()
+            .chain([Chain::Cosmos, Chain::Osmosis, Chain::Injective])
+            .map(|chain| AssetImage::mock_with_token(chain, "0x1"))
+            .chain([supported.clone()])
+            .collect();
 
-        assert_eq!(Downloader::active_chain_images(images), vec![active]);
+        assert_eq!(Downloader::supported_token_images(images), vec![supported]);
     }
 
     #[test]

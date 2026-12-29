@@ -18,6 +18,7 @@ The command exits unsuccessfully when a path is unreadable, is not PNG or WEBP c
 - `ImageListProvider: ImageProvider` adds top and trending selections. Implement it only when both selections have an intentional data source; do not add unsupported-method stubs.
 - An explicit ID takes precedence over list mode. Without an ID, provider selection requires list support before creating output files.
 - Providers fetch metadata and map it to `AssetImage`. The downloader owns address formatting, output paths, existing-image checks, image conversion, and compression.
+- The downloader skips tokens on chains the wallet has deprecated or has no token support for (`Chain::is_deprecated`, `Chain::default_asset_type`), whichever provider lists them.
 - Top and trending are provider-specific selections, not a common ranking algorithm. Paid boosts must be identified explicitly if added as a source.
 
 | Provider | ID | Top source | Trending source |
