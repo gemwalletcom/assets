@@ -5,14 +5,14 @@ edition = "2024"
 publish = false
 
 [dependencies]
-chain_primitives = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "chain_primitives" }
-chain_traits = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "chain_traits" }
-coingecko = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "coingecko" }
+chain_primitives = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "chain_primitives" }
+chain_traits = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "chain_traits" }
+coingecko = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "coingecko" }
 coinmarketcap = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "coinmarketcap" }
-dexscreener = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "dexscreener" }
+dexscreener = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "dexscreener" }
 gem_client = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "gem_client", features = ["reqwest"] }
-gem_hypercore = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "gem_hypercore" }
-jupiter = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "jupiter" }
+gem_hypercore = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "gem_hypercore" }
+jupiter = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.115", package = "jupiter" }
 primitives = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "primitives" }
 serde_serializers = { git = "https://github.com/gemwalletcom/wallet", tag = "2.114.96", package = "serde_serializers" }
 
