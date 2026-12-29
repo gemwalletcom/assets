@@ -1,0 +1,46 @@
+name: "[Get Assets] CoinMarketCap"
+run-name: "CoinMarketCap: ${{ inputs.mode || 'top' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Asset selection
+        required: true
+        type: choice
+        default: top
+        options:
+          - top
+          - trending
+  schedule:
+    - cron: '37 */12 * * *'
+    # Trending was disabled; it remains available through manual selection.
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coinmarketcap-assets
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    outputs:
+      has_changes: ${{ steps.download.outputs.has_changes }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: ./.github/actions/download-assets
+        id: download
+        with:
+          source: coinmarketcap
+          mode: ${{ inputs.mode || 'top' }}
+        env:
+          COINMARKETCAP_KEY_SECRET: ${{ secrets.COINMARKETCAP_KEY_SECRET }}
+          COINMARKETCAP_TOP_COUNT: ${{ vars.COINMARKETCAP_TOP_COUNT }}
+
+  publish:
+    needs: download
+    if: needs.download.outputs.has_changes == 'true'
+    uses: ./.github/workflows/upload.yml
+    secrets: inherit

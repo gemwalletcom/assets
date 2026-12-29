@@ -1,0 +1,30 @@
+[
+    {
+        "id": "16",
+        "address": "0xC11Ae71884A76744Fa7976e09AC5441F1233Ef6F",
+        "name": "MonadVision",
+        "description": "BlockVision is a leading provider of Web3 data and node services, specializing in explorer solutions, RPC nodes, indexing APIs, and validator services.",
+        "website": "https://blockvision.org"
+    },
+    {
+        "id": "5",
+        "address": "0x2068E1FEc70B6C8B3052749A61f55cc0335E1CC8",
+        "name": "Alchemy",
+        "description": "Guaranteed availability and up-time backed by a professional blockchain infrastructure team.",
+        "website": "https://www.alchemy.com"
+    },
+    {
+        "id": "10",
+        "address": "0xC9ae0f38DF01b55593A8a9cCec88096F64C82b74",
+        "name": "Stakin",
+        "description": "Leading institutional-grade web3 infrastructure and non-custodial staking service provider. ISO27001 Certified and Audited.",
+        "website": "https://stakin.com/"
+    },
+    {
+        "id": "9",
+        "address": "0xd18Ea79d1A648160B077F694b835cB84f8B25958",
+        "name": "Everstake",
+        "description": "Everstake is the №1 staking infrastructure platform, trusted by retail and institutional clients worldwide. Committed to the highest standards of compliance, we deliver secure staking solutions across 85+ chains with a reliability rate of 99.98%",
+        "website": "https://everstake.one/"
+    }
+]
