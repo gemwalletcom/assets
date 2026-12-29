@@ -134,7 +134,7 @@ impl Downloader {
                 ImageMode::Trending => provider.get_trending_asset_images().await?,
             },
         };
-        self.download_asset_images(images, folder).await
+        self.download_asset_images(Self::active_chain_images(images), folder).await
     }
 
     async fn download_asset_images(&self, images: Vec<AssetImage>, folder: &Path) -> Result<(), Box<dyn Error + Send + Sync>> {
@@ -215,6 +215,11 @@ impl Downloader {
         coin.image.large.filter(|url| !url.is_empty())
     }
 
+    // Providers still list tokens on chains the wallet has deprecated, and those logos are not kept here.
+    fn active_chain_images(images: Vec<AssetImage>) -> Vec<AssetImage> {
+        images.into_iter().filter(|image| !image.chain.is_deprecated()).collect()
+    }
+
     fn provider_token_id(chain: Chain, token_id: String) -> String {
         match chain {
             Chain::Stellar => match token_id.split_once('-') {
@@ -265,6 +270,14 @@ mod tests {
         let downloader = Downloader::new(args_for(ImageSource::Hyperliquid), ImgDownloaderConfig::load().unwrap()).unwrap();
 
         assert_eq!(downloader.fallback_image_url(&AssetImage::mock_with_token(Chain::Solana, "3bfv2scCdbvumVBc3Sar5QhYXx7Ecsi8EFF2akjxe329")).await, None);
+    }
+
+    #[test]
+    fn test_active_chain_images_skips_deprecated_chains() {
+        let active = AssetImage::mock_with_token(Chain::Base, "0x1");
+        let images = Chain::deprecated().into_iter().map(|chain| AssetImage::mock_with_token(chain, "0x1")).chain([active.clone()]).collect();
+
+        assert_eq!(Downloader::active_chain_images(images), vec![active]);
     }
 
     #[test]
