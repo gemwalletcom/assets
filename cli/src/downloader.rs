@@ -11,8 +11,9 @@ use chain_primitives::format_token_id;
 use coingecko::{CoinGeckoClient, client::USER_AGENT_VALUE, get_coingecko_platform_id_for_chain};
 use coinmarketcap::CoinMarketCapClient;
 use dexscreener::DexScreenerClient;
-use gem_client::{RemoteProviderConfig, ReqwestClient};
+use gem_client::RemoteProviderConfig;
 use gem_hypercore::rpc::client::HyperCoreClient;
+use gem_reqwest::ReqwestClient;
 use jupiter::JupiterClient;
 use primitives::{Chain, ImageType};
 use reqwest::{
@@ -118,7 +119,7 @@ impl Downloader {
         let mut headers = HeaderMap::new();
         headers.insert(USER_AGENT, HeaderValue::from_static(USER_AGENT_VALUE));
         headers.insert(ACCEPT_LANGUAGE, HeaderValue::from_static("en-US,en;q=0.9"));
-        gem_client::builder().default_headers(headers).timeout(timeout).redirect(reqwest::redirect::Policy::limited(3)).build()
+        gem_reqwest::builder().default_headers(headers).timeout(timeout).redirect(reqwest::redirect::Policy::limited(3)).build()
     }
 
     pub async fn start(&self) -> Result<(), Box<dyn Error + Send + Sync>> {

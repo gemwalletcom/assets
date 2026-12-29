@@ -36,6 +36,7 @@ updates:
           - "dexscreener"
           - "gem_client"
           - "gem_hypercore"
+          - "gem_reqwest"
           - "jupiter"
           - "primitives"
           - "serde_serializers"

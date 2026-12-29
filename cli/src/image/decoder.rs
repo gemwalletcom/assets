@@ -56,7 +56,7 @@ fn svg_prefix_image_type(bytes: &[u8]) -> Option<ImageType> {
 
 // Renders with the longer side at `size`, so a small SVG is drawn sharp rather than upscaled as a bitmap.
 fn decode_svg(bytes: &[u8], size: Option<u32>) -> Result<DynamicImage, Box<dyn Error + Send + Sync>> {
-    let tree = usvg::Tree::from_data(bytes, &usvg::Options::default())?;
+    let tree = usvg::Tree::from_data(bytes, &usvg::Options::default(), &usvg::Resolvers::default())?;
     let (width, height) = (tree.size().width(), tree.size().height());
     let scale = size.map_or(1.0, |size| size as f32 / width.max(height));
     let mut pixmap = tiny_skia::Pixmap::new((width * scale).ceil() as u32, (height * scale).ceil() as u32).ok_or("invalid svg size")?;

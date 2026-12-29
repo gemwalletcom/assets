@@ -2,8 +2,8 @@ use std::error::Error;
 
 use async_trait::async_trait;
 use chain_traits::ChainPerpetual;
-use gem_client::ReqwestClient;
 use gem_hypercore::rpc::client::HyperCoreClient;
+use gem_reqwest::ReqwestClient;
 
 use super::mapper;
 use crate::config::HyperliquidConfig;

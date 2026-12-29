@@ -33,8 +33,14 @@ impl ImageListProvider for CoingeckoProvider {
             return Ok(vec![]);
         }
 
-        let pages = self.config.top.count.div_ceil(MAX_MARKETS_PER_PAGE);
-        let markets = self.client.get_all_coin_markets(None, MAX_MARKETS_PER_PAGE, pages).await?.into_iter().take(self.config.top.count).collect();
+        let count = self.config.top.count;
+        let markets = self
+            .client
+            .get_coin_markets_up_to_rank(MAX_MARKETS_PER_PAGE, count)
+            .await?
+            .into_iter()
+            .filter(|market| market.effective_market_cap_rank().is_some_and(|rank| (1..=count as i32).contains(&rank)))
+            .collect();
         let coins = self.client.get_coin_list().await?;
         Ok(mapper::map_market_images(markets, mapper::coins_by_id(coins)))
     }
