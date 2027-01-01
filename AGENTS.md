@@ -1,18 +1,10 @@
 # Asset Repository Instructions
 
-Image assets served by Gem Wallet. Apart from the `cli/` tool, this repository holds **data only** — nearly every file is an image. Agents change images and JSON lists here; they do not add application code outside that tool (see Tooling).
+Image assets served by Gem Wallet. Apart from the `cli/` tool, this repository holds **data only** — nearly every file is an image. Agents change images and JSON lists here; they do not add application code outside that tool (see [Tooling](#tooling)).
 
 ## Repository layout
 
-```
-blockchains/<network>/logo.png                        blockchain logo
-blockchains/<network>/assets/<token>/logo.png         token logo
-blockchains/<network>/assets.json                     generated address list (do not hand-edit)
-blockchains/<network>/validators/<address>/logo.png   validator logo
-lists/                                                curated collection images (e.g. coingecko/)
-```
-
-Around 60 networks and 17k token logos. `<token>` is an EVM address on EVM chains, or the chain's native identifier otherwise (a mint, a `module::struct` path, a `T...` contract, and so on).
+[README.md](README.md) shows the folders and how to add a logo. `<token>` is an EVM address on EVM chains, or the chain's native identifier otherwise (a mint, a `module::struct` path, a `T...` contract, and so on).
 
 ## Image rules
 
@@ -41,25 +33,17 @@ just test
 
 `check-images` builds `cli` in release mode and runs its `check` subcommand over every chain, token and validator logo and every `lists/` image, in batches of 500. It prints the path of each invalid image and exits non-zero if any fail.
 
-The binary reads `config.yml` from the working directory, so run it from `cli/`; downloads go to `../blockchains` unless `--folder` is given:
-
-```bash
-cd cli
-cargo run -- check ../blockchains/ethereum/logo.png
-cargo run -- --source coingecko --mode top
-```
-
-`--source` is one of `coingecko`, `coinmarketcap`, `jupiter`, `dexscreener`, `hyperliquid` or `wallet`. `--mode` is `top` or `trending` and is ignored when `--id` is supplied. Provider API keys come from the environment (`COINGECKO_KEY_SECRET`, `COINMARKETCAP_KEY_SECRET`, `JUPITER_KEY_SECRET`); any other `config.yml` value can be overridden by the variable named after its path, for example `COINGECKO_TOP_COUNT`.
+The binary reads `config.yml` from the working directory, so run it from `cli/`; [cli/README.md](cli/README.md) covers its options and providers. Provider API keys come from the environment (`COINGECKO_KEY_SECRET`, `COINMARKETCAP_KEY_SECRET`, `JUPITER_KEY_SECRET`); any other `config.yml` value can be overridden by the variable named after its path, for example `COINGECKO_TOP_COUNT`.
 
 ## Automation
 
 - `[Get Assets]` workflows (`coingecko.yml`, `jupiter.yml`, `hyperliquid.yml`, …) run on a schedule or on manual dispatch, download images through this repository's `cli`, regenerate `assets.json` and commit to `main`. `.github/actions/download-assets` is the shared implementation.
 - `[CI] Assets CLI` (`cli.yml`) runs clippy and the tests when `cli/` changes.
-- `[CI] Publish Assets` (`upload.yml`) runs on every push to `main`, syncing `blockchains/` and `lists/` to Cloudflare R2 using size-only comparisons and mirroring deletions, then purging from cache every path the sync uploaded or deleted, so a run also covers commits whose own publish was cancelled or failed. **Anything merged to `main` is published to production**, so validate before pushing.
+- `[CI] Publish Assets` (`upload.yml`) runs on every push to `main`, after a fetcher commits, every 3 hours and on manual dispatch, syncing `blockchains/` and `lists/` to Cloudflare R2 using size-only comparisons and mirroring deletions, then purging from cache every path the sync uploaded or deleted, so a run also covers commits whose own publish was cancelled or failed. **Anything merged to `main` is published to production**, so validate before pushing.
 
 ## Generated files
 
-`blockchains/<network>/assets.json` is regenerated from the directory tree by `.github/scripts/generate-assets-list.sh`, which lists the subdirectories containing a `logo.png`, and writes `[]` for a chain with none, so the backend can tell an empty list from a failed fetch. Do not edit it by hand — add the image and let the script or the automation update the list.
+`blockchains/<network>/assets.json` is regenerated from the directory tree by `.github/scripts/generate-assets-list.sh`, which lists the subdirectories containing a `logo.png`, and writes `[]` for a chain with none, so the backend can tell an empty list from a failed fetch. Never edit it by hand: add the image and let the script or the automation update the list.
 
 ## When making image changes
 
